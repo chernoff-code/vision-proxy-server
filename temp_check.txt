@@ -1,0 +1,25 @@
+﻿$kind: http-request
+name: 'POST Chat Completion (Text Only)'
+method: POST
+url: '{{baseUrl}}/v1/chat/completions'
+order: 1000
+description: |-
+  Sends a plain text chat message through the proxy.
+  No images are present, so the proxy forwards the request
+  directly to the upstream text model (openai/gpt-oss-20b).
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello! What can you help me with today?"
+        }
+      ],
+      "stream": false
+    }
+

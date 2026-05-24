@@ -1,0 +1,6 @@
+$kind: collection
+name: Proxy Pass-Through
+description: |-
+  Requests for all other /v1/* endpoints. These are forwarded
+  transparently to the upstream gateway at http://127.0.0.1:1234
+  with all headers and body preserved.

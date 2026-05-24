@@ -1,0 +1,48 @@
+$kind: http-request
+name: 'POST Chat Completion (Text Only)'
+method: POST
+url: '{{baseUrl}}/v1/chat/completions'
+order: 1000
+description: |-
+  Sends a plain text chat message through the proxy.
+  No images are present, so the proxy forwards the request
+  directly to the upstream text model (openai/gpt-oss-20b).
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": "Hello! What can you help me with today?"
+        }
+      ],
+      "stream": false
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Response has choices array", function () {
+          const json = pm.response.json();
+          pm.expect(json).to.have.property("choices");
+          pm.expect(json.choices).to.be.an("array").that.is.not.empty;
+      });
+
+      pm.test("First choice has a message with content", function () {
+          const choice = pm.response.json().choices[0];
+          pm.expect(choice).to.have.property("message");
+          pm.expect(choice.message).to.have.property("content");
+          pm.expect(choice.message.content).to.be.a("string").that.is.not.empty;
+      });
+
+      pm.test("Response has a model field", function () {
+          pm.expect(pm.response.json()).to.have.property("model");
+      });

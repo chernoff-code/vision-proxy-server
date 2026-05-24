@@ -1,0 +1,43 @@
+$kind: http-request
+name: 'POST Embeddings'
+method: POST
+url: '{{baseUrl}}/v1/embeddings'
+order: 2000
+description: |-
+  Proxied transparently to the upstream gateway.
+  Generates embeddings for the provided input text.
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "model": "text-embedding-ada-002",
+      "input": "The quick brown fox jumps over the lazy dog"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Response has data array", function () {
+          const json = pm.response.json();
+          pm.expect(json).to.have.property("data");
+          pm.expect(json.data).to.be.an("array").that.is.not.empty;
+      });
+
+      pm.test("First embedding has a vector", function () {
+          const embedding = pm.response.json().data[0];
+          pm.expect(embedding).to.have.property("embedding");
+          pm.expect(embedding.embedding).to.be.an("array").that.is.not.empty;
+      });
+
+      pm.test("Response has usage stats", function () {
+          const json = pm.response.json();
+          pm.expect(json).to.have.property("usage");
+          pm.expect(json.usage).to.have.property("total_tokens");
+      });

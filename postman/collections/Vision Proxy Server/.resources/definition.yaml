@@ -1,0 +1,12 @@
+$kind: collection
+name: Vision Proxy Server
+description: |-
+  A Fastify-based proxy server running on port 8080 that intercepts
+  OpenAI-compatible chat completion requests, uses a vision model
+  (google/gemma-4-e4b) to describe any attached images, and forwards
+  the enriched request to a text model (openai/gpt-oss-20b).
+  All other /v1/* endpoints are proxied transparently to the upstream
+  gateway at http://127.0.0.1:1234.
+variables:
+  - key: baseUrl
+    value: 'http://localhost:8080'

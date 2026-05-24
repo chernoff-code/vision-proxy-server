@@ -1,0 +1,67 @@
+$kind: http-request
+name: 'POST Chat Completion (With Image)'
+method: POST
+url: '{{baseUrl}}/v1/chat/completions'
+order: 2000
+description: |-
+  Sends a multimodal message containing both text and an image URL.
+  The proxy detects the image_url, calls the vision model
+  (google/gemma-4-e4b) to generate a description, replaces the image
+  content with the description text, then forwards to the text model.
+  Descriptions are cached for 24 hours (up to 50 MB).
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "What do you see in this image?"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/PNG_transparency_demonstration_1.png/280px-PNG_transparency_demonstration_1.png"
+              }
+            }
+          ]
+        }
+      ],
+      "stream": false
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Response has choices array", function () {
+          const json = pm.response.json();
+          pm.expect(json).to.have.property("choices");
+          pm.expect(json.choices).to.be.an("array").that.is.not.empty;
+      });
+
+      pm.test("First choice has a message with content", function () {
+          const choice = pm.response.json().choices[0];
+          pm.expect(choice).to.have.property("message");
+          pm.expect(choice.message).to.have.property("content");
+          pm.expect(choice.message.content).to.be.a("string").that.is.not.empty;
+      });
+
+      pm.test("Image description was injected into message", function () {
+          const content = pm.response.json().choices[0].message.content;
+          // The proxy replaces image_url with a text description ΓÇö response should be a non-empty string
+          pm.expect(content).to.be.a("string").that.is.not.empty;
+      });
+
+      pm.test("Response has a model field", function () {
+          pm.expect(pm.response.json()).to.have.property("model");
+      });

@@ -1,0 +1,6 @@
+$kind: collection
+name: Chat Completions
+description: |-
+  Requests targeting the main POST /v1/chat/completions route.
+  The proxy intercepts these, describes any image_url attachments
+  via the vision model, then forwards to the text model.

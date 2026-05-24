@@ -1,0 +1,32 @@
+$kind: http-request
+name: 'GET List Models'
+method: GET
+url: '{{baseUrl}}/v1/models'
+order: 1000
+description: |-
+  Proxied transparently to the upstream gateway.
+  Returns the list of available models.
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Response has data array of models", function () {
+          const json = pm.response.json();
+          pm.expect(json).to.have.property("data");
+          pm.expect(json.data).to.be.an("array").that.is.not.empty;
+      });
+
+      pm.test("Each model has an id field", function () {
+          const models = pm.response.json().data;
+          models.forEach(function (model) {
+              pm.expect(model).to.have.property("id");
+          });
+      });
+
+      pm.test("Response time is under 3000ms", function () {
+          pm.expect(pm.response.responseTime).to.be.below(3000);
+      });
