@@ -1,0 +1,6 @@
+{
+  "devDependencies": {
+    "fastify": "^5.8.5",
+    "node-fetch": "^3.3.2"
+  }
+}
